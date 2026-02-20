@@ -1,0 +1,76 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         String    @default("COBRADOR") // ADMIN | COBRADOR
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  payments Payment[]
+}
+
+model Customer {
+  id             String   @id @default(cuid())
+  name           String
+  address        String
+  phone          String
+  email          String?  @unique
+  joinedAt       DateTime @default(now())
+  planName       String
+  planSpeed      String
+  planPrice      Float
+  assignedIP     String?
+  sector         String?
+  billingDay     Int      @default(1)
+  lat            Float?
+  lng            Float?
+  status         String   @default("ACTIVE") // ACTIVE | SUSPENDED | INACTIVE
+  portalPassword String?
+  notes          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  equipment Equipment[]
+  payments  Payment[]
+}
+
+model Equipment {
+  id           String   @id @default(cuid())
+  customerId   String
+  type         String   // ROUTER | ANTENNA | OTHER
+  brand        String?
+  model        String?
+  serialNumber String?
+  macAddress   String?
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+}
+
+model Payment {
+  id            String   @id @default(cuid())
+  customerId    String
+  collectedById String
+  amount        Float
+  billingMonth  Int      // 1-12
+  billingYear   Int
+  paidAt        DateTime @default(now())
+  notes         String?
+  createdAt     DateTime @default(now())
+
+  customer    Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  collectedBy User     @relation(fields: [collectedById], references: [id])
+}
